@@ -1,6 +1,10 @@
 "use client";
 import { useState } from "react";
-import { FieldError, UseFormRegisterReturn } from "react-hook-form";
+import {
+  FieldError,
+  useFormContext,
+  UseFormRegisterReturn,
+} from "react-hook-form";
 
 interface LinedTextareaProps {
   id: string;
@@ -29,6 +33,8 @@ function LinedTextarea({
   labelClass,
   style = {},
 }: LinedTextareaProps) {
+  const { clearErrors } = useFormContext();
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [textValue, setTextValue] = useState("");
 
@@ -81,7 +87,11 @@ function LinedTextarea({
         ))}
 
         {/* Error message */}
-        {error && <p className="text-red-500 text-xs mt-1">{error.message}</p>}
+        {error && (
+          <p className="absolute right-0 -top-0 text-red-500 text-xs">
+            {error.message}
+          </p>
+        )}
 
         {/* Modal */}
         {isModalOpen && (
@@ -94,7 +104,10 @@ function LinedTextarea({
                 {...register}
                 value={textValue}
                 autoFocus
-                onChange={(e) => setTextValue(e.target.value)}
+                onChange={(e) => {
+                  setTextValue(e.target.value);
+                  clearErrors(id);
+                }}
                 placeholder={placeholder}
                 maxLength={maxLength}
                 className={`w-full min-h-[200px] text-sm p-2 border border-gray-300 rounded-md resize-none focus:outline-none`}
